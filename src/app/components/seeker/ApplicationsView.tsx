@@ -36,13 +36,13 @@ export function ApplicationsView({
     const term = search.trim().toLowerCase();
 
     return applications.filter((application) => {
-      const archived = Boolean(application.isArchived);
+      const archived = Boolean(application.archived);
 
       if (tab === "active" && archived) return false;
       if (tab === "archived" && !archived) return false;
       if (!term) return true;
 
-      return [application.jobTitle, application.company, application.status]
+      return [application.jobTitle, application.companyName, application.status]
         .join(" ")
         .toLowerCase()
         .includes(term);

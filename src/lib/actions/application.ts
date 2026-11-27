@@ -13,3 +13,10 @@ export async function applyToAJob(data: NewApplication) {
   });
   return response.json();
 }
+
+export async function getApplicationCount(userId: string) {
+  const response = await fetch(
+    `${BASE_URL}/applications/count?userId=${userId}`
+  );
+  return response.json();
+}

@@ -2,9 +2,10 @@
 // Everything the My Applications table shows is stored here, so the table
 // keeps working even if the job is edited or deleted later.
 
-// The stages an application moves through.
+// The stages an application can be in, as saved by the backend.
 export const APPLICATION_STATUSES = [
-  "Review",
+  "Pending",
+  "Reviewed",
   "Shortlisted",
   "Interview",
   "Offered",
@@ -13,25 +14,24 @@ export const APPLICATION_STATUSES = [
 
 export type ApplicationStatus = (typeof APPLICATION_STATUSES)[number];
 
-// Shown under the job title as "Full-time • Remote".
-export const WORK_MODES = ["Remote", "Hybrid", "On-site"] as const;
-
-export type WorkMode = (typeof WORK_MODES)[number];
-
 export type Application = {
   _id?: string;
 
   // 1. Which job was applied for (a snapshot of the job at apply time).
   jobId: string;
   jobTitle: string;
-  company: string;
+  companyName: string;
   jobType: string;
-  workMode: WorkMode;
+  isRemote: boolean;
   location?: string;
+  minSalary?: string;
+  maxSalary?: string;
+  salaryFrequency?: string;
+  deadline?: string;
 
   // 2. Who applied.
   userId: string;
-  name: string;
+  name?: string;
   email: string;
   phone?: string;
   resumeUrl?: string;
@@ -42,7 +42,7 @@ export type Application = {
   status: ApplicationStatus;
   appliedAt: string; // ISO date string
   updatedAt?: string;
-  isArchived?: boolean;
+  archived?: boolean;
 };
 
 // What the "Apply Now" button sends; MongoDB adds the _id.

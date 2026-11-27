@@ -4,12 +4,11 @@ import { BadgeCheck, Bookmark, TriangleAlert } from "lucide-react";
 import { useRouter } from "next/navigation";
 
 import { useSession } from "@/lib/auth-client";
-import { workModeLabel } from "@/lib/application";
 import { categoryColor, getJobStatus } from "@/lib/job";
 import { cn } from "@/lib/utils";
 import type { Job } from "@/types/job";
 import type { NewApplication } from "@/types/application";
-import { applyToAJob } from "@/lib/actions/application";
+import { applyToAJob, getApplicationCount } from "@/lib/actions/application";
 
 // Top card of the Figma job details page.
 export function JobDetailsHeader({ job }: { job: Job }) {
@@ -32,20 +31,34 @@ export function JobDetailsHeader({ job }: { job: Job }) {
 
     // শুধুমাত্র seeker role এর ইউজার apply করতে পারবে
     if (session.user.role === "seeker") {
+      // ইউজার ইতিপূর্বে কয়টি জবে অ্যাপ্লাই করেছে তার কাউন্ট চেক করা
+      const countData = await getApplicationCount(session.user.id);
+
+      // ১০টি বা তার বেশি জবে অ্যাপ্লাই করা থাকলে পেমেন্ট পেজে পাঠানো হবে
+      if (countData?.count >= 10) {
+        router.push("/payment");
+        return;
+      }
+
       console.log("Save the application to the database ");
 
       const application: NewApplication = {
         jobId: job._id,
         jobTitle: job.title,
-        company: job.company,
+        companyName: job.company,
         jobType: job.type,
-        workMode: workModeLabel(job.isRemote),
+        isRemote: job.isRemote,
         location: job.location,
+        minSalary: job.minSalary,
+        maxSalary: job.maxSalary,
+        salaryFrequency: job.frequency,
+        deadline: job.deadline,
         userId: session.user.id,
         name: session.user.name,
         email: session.user.email,
-        status: "Review",
+        status: "Pending",
         appliedAt: new Date().toISOString(),
+        archived: false,
       };
       const response = await applyToAJob(application);
       if (response.insertedId) {

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Briefcase } from "lucide-react";
 
 import { ApplicationStatusPill } from "@/app/components/seeker/ApplicationStatusPill";
+import { jobDetailsHref, workModeLabel } from "@/lib/application";
 import type { ApplicationListItem } from "@/types/application";
 
 type ApplicationsTableProps = {
@@ -77,14 +78,15 @@ export function ApplicationsTable({
                       {application.jobTitle}
                     </p>
                     <p className="truncate text-xs text-[#a0a0ab]">
-                      {application.jobType} &bull; {application.workMode}
+                      {application.jobType} &bull;{" "}
+                      {workModeLabel(application.isRemote)}
                     </p>
                   </div>
                 </div>
               </td>
 
               <td className="truncate px-4 text-[13px] text-[#ededef]">
-                {application.company}
+                {application.companyName}
               </td>
 
               <td className="px-4 text-[13px] whitespace-nowrap text-[#a0a0ab]">
@@ -97,11 +99,7 @@ export function ApplicationsTable({
 
               <td className="px-4 text-right">
                 <Link
-                  href={
-                    application.jobId
-                      ? `/browse-jobs/${application.jobId}`
-                      : "/browse-jobs"
-                  }
+                  href={jobDetailsHref(application.jobId)}
                   className="text-[13px] text-[#ededef] transition-colors hover:text-white hover:underline"
                 >
                   Details

@@ -1,18 +1,22 @@
-import { connection } from "next/server";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 
 import { ApplicationsView } from "@/app/components/seeker/ApplicationsView";
 import { applicationStats } from "@/lib/application";
 import { getMyApplications } from "@/lib/api/applications";
+import { auth } from "@/lib/auth";
 
-// "3 days ago" labels should be fresh on every visit.
+// Applications and "3 days ago" labels should be fresh on every visit.
 export const instant = false;
 
 const MyApplicationsPage = async () => {
-  // Date.now() inside getMyApplications() must run per request, not at build.
-  await connection();
+  const session = await auth.api.getSession({ headers: await headers() });
 
-  // Dummy data for now; getMyApplications() will read the API later.
-  const applications = await getMyApplications();
+  if (!session) {
+    redirect("/sign-in");
+  }
+
+  const applications = await getMyApplications(session.user.id);
 
   return (
     <div className="mx-auto w-full min-w-0 max-w-[1120px]">

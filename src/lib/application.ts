@@ -5,9 +5,13 @@ const STATUS_STYLES: Record<
   ApplicationStatus,
   { label: string; className: string }
 > = {
-  Review: {
-    label: "Review",
+  Pending: {
+    label: "Pending",
     className: "border-[#f59e0b]/30 bg-[#f59e0b]/15 text-[#f59e0b]",
+  },
+  Reviewed: {
+    label: "Reviewed",
+    className: "border-[#a78bfa]/30 bg-[#a78bfa]/15 text-[#a78bfa]",
   },
   Shortlisted: {
     label: "Shortlisted",
@@ -15,7 +19,7 @@ const STATUS_STYLES: Record<
   },
   Interview: {
     label: "Interview",
-    className: "border-[#a78bfa]/30 bg-[#a78bfa]/15 text-[#a78bfa]",
+    className: "border-[#38bdf8]/30 bg-[#38bdf8]/15 text-[#38bdf8]",
   },
   Offered: {
     label: "Offered",
@@ -27,16 +31,32 @@ const STATUS_STYLES: Record<
   },
 };
 
-// Unknown values from old data still get a neutral pill instead of crashing.
-export const statusStyle = (status?: string) =>
-  STATUS_STYLES[status as ApplicationStatus] ?? {
-    label: status || "Unknown",
-    className: "border-white/10 bg-white/5 text-[#a0a0ab]",
-  };
+// "Review" was used by an older apply flow; treat it as Pending.
+const LEGACY_STATUSES: Record<string, ApplicationStatus> = {
+  Review: "Pending",
+};
 
-// A job only stores isRemote, so that decides the work mode for new applications.
-export const workModeLabel = (isRemote: boolean) =>
+// Unknown values from old data still get a neutral pill instead of crashing.
+export const statusStyle = (status?: string) => {
+  const normalized = LEGACY_STATUSES[status ?? ""] ?? status;
+
+  return (
+    STATUS_STYLES[normalized as ApplicationStatus] ?? {
+      label: status || "Unknown",
+      className: "border-white/10 bg-white/5 text-[#a0a0ab]",
+    }
+  );
+};
+
+// A job only stores isRemote, so that decides the work mode.
+export const workModeLabel = (isRemote?: boolean) =>
   isRemote ? "Remote" : "On-site";
+
+// Only real Mongo ids have a job details page.
+export const jobDetailsHref = (jobId?: string) =>
+  jobId && /^[a-f0-9]{24}$/i.test(jobId)
+    ? `/browse-jobs/${jobId}`
+    : "/browse-jobs";
 
 // "2026-11-20T10:00:00.000Z" -> "1 day ago". `now` comes from the server so
 // the client never calls Date.now() during render.
