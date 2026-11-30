@@ -8,8 +8,12 @@ export const metadata = {
   title: "Checkout — HireLoop",
 };
 
+type PaymentPageProps = {
+  searchParams?: Promise<{ canceled?: string }>;
+};
+
 // Public checkout page. Stripe is not connected yet, so the form is a preview.
-const PaymentPage = () => {
+const PaymentPage = async ({ searchParams }: PaymentPageProps) => {
   return (
     <main className="flex-1 bg-[#08080a] pb-16">
       <div className="mx-auto w-full max-w-[1440px] px-4 pt-6 sm:px-8 sm:pt-8 lg:px-10 xl:px-20">
@@ -40,7 +44,7 @@ const PaymentPage = () => {
 
           <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_420px] lg:items-start lg:gap-8">
             <PaymentForm />
-            <OrderSummary />
+            <OrderSummary searchParams={searchParams} />
           </div>
 
           <footer className="mt-10 flex flex-col items-center justify-between gap-2 border-t border-white/7 pt-6 text-xs text-[#6e6e78] sm:flex-row">

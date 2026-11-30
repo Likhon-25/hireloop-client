@@ -1,14 +1,15 @@
 import { Check, Lock } from "lucide-react";
 
-import { CHECKOUT_PLAN, PAYMENT_FORM_ID, formatPrice } from "@/lib/payment";
+import { CHECKOUT_PLAN, formatPrice } from "@/lib/payment";
 
 // Right card: what the user is paying for, the total, and the Pay button.
-export default async function OrderSummary({
+export async function OrderSummary({
   searchParams,
 }: {
-  searchParams: Promise<{ plan?: string }>;
-}) {
-  const { canceled } = await searchParams;
+  searchParams?: Promise<{ canceled?: string }>;
+} = {}) {
+  const resolvedParams = searchParams ? await searchParams : undefined;
+  const canceled = resolvedParams?.canceled;
 
   if (canceled) {
     console.log(
@@ -82,17 +83,14 @@ export default async function OrderSummary({
         {/* Submits the form in the left card, using the shared form id. */}
 
         <form action="/api/checkout_sessions" method="POST">
-          <section>
-            <button
-              type="submit"
-              role="link"
-              form={PAYMENT_FORM_ID}
-              className="mt-6 inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#5c53fe] px-4 text-sm font-semibold text-white shadow-[inset_0_3px_10px_rgba(255,255,255,0.2)] transition-colors hover:bg-[#6d65ff] focus-visible:ring-2 focus-visible:ring-[#5c53fe]/60 focus-visible:outline-none"
-            >
-              <Lock className="size-4" />
-              Pay {price}
-            </button>
-          </section>
+          <button
+            type="submit"
+            role="link"
+            className="mt-6 inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#5c53fe] px-4 text-sm font-semibold text-white shadow-[inset_0_3px_10px_rgba(255,255,255,0.2)] transition-colors hover:bg-[#6d65ff] focus-visible:ring-2 focus-visible:ring-[#5c53fe]/60 focus-visible:outline-none"
+          >
+            <Lock className="size-4" />
+            Pay {price}
+          </button>
         </form>
         <p className="mt-3 text-center text-xs text-[#6e6e78]">
           Secured by Stripe &middot; Cancel anytime
@@ -101,3 +99,5 @@ export default async function OrderSummary({
     </aside>
   );
 }
+
+export default OrderSummary;
