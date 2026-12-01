@@ -23,6 +23,9 @@ export async function POST() {
       ...(userSession?.user?.email
         ? { customer_email: userSession.user.email }
         : {}),
+        metadata: {
+          userId: userSession?.user?.id,
+        },
       success_url: `${origin}/payment/success?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${origin}/payment?canceled=true`,
 
