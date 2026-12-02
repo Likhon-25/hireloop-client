@@ -1,6 +1,6 @@
-import { redirect } from "next/navigation";
-
+import { redirect } from "next/navigation"; 
 import { stripe } from "@/lib/stripe";
+import { checkoutVerify } from "@/lib/stripe/checkout-verify";
 
 export default async function CheckoutSuccessPage({
   searchParams,
@@ -31,6 +31,8 @@ export default async function CheckoutSuccessPage({
 
   if (status === "complete" && payment_status === "paid") {
     console.log({status, payment_status, customer_email, metadata, payment_intent});
+
+    const result = await checkoutVerify({ sessionId: session_id });
     return (
       <section id="success">
         <p>
