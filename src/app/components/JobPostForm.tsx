@@ -10,7 +10,9 @@ import { SectionCard } from "@/app/components/SectionCard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { createJob, updateJob } from "@/lib/actions/jobs";
+import { createJob, getJobCount, updateJob } from "@/lib/actions/jobs";
+import { getUserPremiumById } from "@/lib/api/user";
+import { useSession } from "@/lib/auth-client";
 import { JOB_CATEGORIES, JOB_FREQUENCIES, JOB_TYPES } from "@/lib/job";
 import { cn } from "@/lib/utils";
 import type { JobFormData } from "@/types/job";
@@ -73,6 +75,7 @@ type JobPostFormProps = {
 
 export function JobPostForm({ jobId, initialValues }: JobPostFormProps) {
   const router = useRouter();
+  const { data: session } = useSession();
   const isEdit = Boolean(jobId);
   const [form, setForm] = useState<JobFormData>(initialValues ?? emptyForm);
   const [pending, setPending] = useState(false);
@@ -98,7 +101,21 @@ export function JobPostForm({ jobId, initialValues }: JobPostFormProps) {
           toast.error("Could not update this job");
         }
       } else {
-        const result = await createJob(form);
+        if (session?.user?.id) {
+          const premiumResult = await getUserPremiumById(session.user.id);
+          const countData = await getJobCount(session.user.id);
+
+          if (!premiumResult?.premium && countData?.count >= 2) {
+            toast.info("Upgrade to Recruiter Pro to post unlimited jobs.");
+            router.push("/payment");
+            return;
+          }
+        }
+
+        const result = await createJob({
+          ...form,
+          ...(session?.user?.id ? { userId: session.user.id } : {}),
+        });
 
         if (result.insertedId) {
           toast.success("Job posted successfully");

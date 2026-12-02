@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import type { Job } from "@/types/job";
 import type { NewApplication } from "@/types/application";
 import { applyToAJob, getApplicationCount } from "@/lib/actions/application";
+import { getUserPremiumById } from "@/lib/api/user";
 
 // Top card of the Figma job details page.
 export function JobDetailsHeader({ job }: { job: Job }) {
@@ -20,22 +21,21 @@ export function JobDetailsHeader({ job }: { job: Job }) {
 
   // Apply Now বাটন হ্যান্ডলার
   const handleApplyNow = async () => {
-    // ইউজার যদি লগইন না থাকে, তবে জবের পেজের লিংকসহ সাইন-ইন পেজে পাঠানো হবে
     if (!session?.user) {
       router.push(`/sign-in?redirectTo=/browse-jobs/${job._id}`);
       return;
     }
 
-    // Debug: actual role দেখার জন্য
     console.log("Current user role:", session.user.role);
 
-    // শুধুমাত্র seeker role এর ইউজার apply করতে পারবে
     if (session.user.role === "seeker") {
-      // ইউজার ইতিপূর্বে কয়টি জবে অ্যাপ্লাই করেছে তার কাউন্ট চেক করা
+      //  is premium user check
+      const premiumResult = await getUserPremiumById(session.user.id);
+      console.log(premiumResult, "Premium Result ");
       const countData = await getApplicationCount(session.user.id);
 
       // ১০টি বা তার বেশি জবে অ্যাপ্লাই করা থাকলে পেমেন্ট পেজে পাঠানো হবে
-      if (countData?.count >= 10) {
+      if (!premiumResult?.premium && countData?.count >= 2) {
         router.push("/payment");
         return;
       }

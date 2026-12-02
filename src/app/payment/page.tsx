@@ -8,6 +8,8 @@ export const metadata = {
   title: "Checkout — HireLoop",
 };
 
+export const instant = false;
+
 type PaymentPageProps = {
   searchParams?: Promise<{ canceled?: string }>;
 };

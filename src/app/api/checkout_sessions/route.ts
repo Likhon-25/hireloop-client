@@ -3,29 +3,33 @@ import { headers } from "next/headers";
 
 import { stripe } from "@/lib/stripe";
 import { getSession } from "@/lib/core/server";
+import { getCheckoutPlan } from "@/lib/payment";
 
 export async function POST() {
   try {
     const userSession = await getSession();
     const headersList = await headers();
     const origin = headersList.get("origin");
+    const plan = getCheckoutPlan(userSession?.user?.role);
+    const stripePrice = await stripe.prices.retrieve(plan.priceId);
+    const mode = stripePrice.type === "recurring" ? "subscription" : "payment";
 
     // Create Checkout Sessions from body params.
     const session = await stripe.checkout.sessions.create({
       line_items: [
         {
-          // Provide the exact Price ID (for example, price_1234) of the product you want to sell
-          price: "price_1Ugq9KHRE791l9ddSESELuGA",
+          price: plan.priceId,
           quantity: 1,
         },
       ],
-      mode: "payment",
+      mode,
       ...(userSession?.user?.email
         ? { customer_email: userSession.user.email }
         : {}),
-        metadata: {
-          userId: userSession?.user?.id,
-        },
+      metadata: {
+        userId: userSession?.user?.id ?? null,
+        role: userSession?.user?.role ?? "seeker",
+      },
       success_url: `${origin}/payment/success?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${origin}/payment?canceled=true`,
 

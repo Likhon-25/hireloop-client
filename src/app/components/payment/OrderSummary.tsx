@@ -1,6 +1,8 @@
-import { Check, Lock } from "lucide-react";
+import { Check } from "lucide-react";
 
-import { CHECKOUT_PLAN, formatPrice } from "@/lib/payment";
+import { PayButton } from "@/app/components/payment/PayButton";
+import { getSession } from "@/lib/core/server";
+import { formatPrice, getCheckoutPlan } from "@/lib/payment";
 
 // Right card: what the user is paying for, the total, and the Pay button.
 export async function OrderSummary({
@@ -17,7 +19,9 @@ export async function OrderSummary({
     );
   }
 
-  const price = formatPrice(CHECKOUT_PLAN.price);
+  const session = await getSession();
+  const plan = getCheckoutPlan(session?.user?.role);
+  const price = formatPrice(plan.price);
 
   return (
     <aside className="lg:sticky lg:top-28">
@@ -33,10 +37,10 @@ export async function OrderSummary({
             </span>
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold text-[#ededef]">
-                {CHECKOUT_PLAN.name}
+                {plan.name}
               </p>
               <p className="mt-0.5 text-xs text-[#a0a0ab]">
-                {CHECKOUT_PLAN.tagline}
+                {plan.tagline}
               </p>
             </div>
           </div>
@@ -44,13 +48,13 @@ export async function OrderSummary({
           <p className="shrink-0 text-sm font-semibold text-[#ededef]">
             {price}
             <span className="text-xs font-normal text-[#a0a0ab]">
-              /{CHECKOUT_PLAN.interval}
+              /{plan.interval}
             </span>
           </p>
         </div>
 
         <ul className="mt-5 space-y-2.5">
-          {CHECKOUT_PLAN.features.map((feature) => (
+          {plan.features.map((feature) => (
             <li
               key={feature}
               className="flex items-start gap-2 text-[13px] text-[#a0a0ab]"
@@ -80,18 +84,9 @@ export async function OrderSummary({
           </div>
         </dl>
 
-        {/* Submits the form in the left card, using the shared form id. */}
+        {/* Submits to Stripe checkout after checking if the user is already premium. */}
 
-        <form action="/api/checkout_sessions" method="POST">
-          <button
-            type="submit"
-            role="link"
-            className="mt-6 inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#5c53fe] px-4 text-sm font-semibold text-white shadow-[inset_0_3px_10px_rgba(255,255,255,0.2)] transition-colors hover:bg-[#6d65ff] focus-visible:ring-2 focus-visible:ring-[#5c53fe]/60 focus-visible:outline-none"
-          >
-            <Lock className="size-4" />
-            Pay {price}
-          </button>
-        </form>
+        <PayButton price={price} />
         <p className="mt-3 text-center text-xs text-[#6e6e78]">
           Secured by Stripe &middot; Cancel anytime
         </p>

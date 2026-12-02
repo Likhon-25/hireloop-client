@@ -1,12 +1,16 @@
-import { redirect } from "next/navigation"; 
+import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { stripe } from "@/lib/stripe";
 import { checkoutVerify } from "@/lib/stripe/checkout-verify";
+
+export const instant = false;
 
 export default async function CheckoutSuccessPage({
   searchParams,
 }: {
   searchParams: Promise<{ session_id: string }>;
 }) {
+  await connection();
   const { session_id } = await searchParams;
 
   if (!session_id)
@@ -33,6 +37,7 @@ export default async function CheckoutSuccessPage({
     console.log({status, payment_status, customer_email, metadata, payment_intent});
 
     const result = await checkoutVerify({ sessionId: session_id });
+    console.log(result);
     return (
       <section id="success">
         <p>
