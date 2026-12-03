@@ -6,6 +6,7 @@ import { Briefcase, MapPin, Plus, Users } from "lucide-react";
 import { JobActions } from "@/app/components/JobActions";
 import { JobStatusPill } from "@/app/components/JobStatusPill";
 import { PageHeader } from "@/app/components/PageHeader";
+import { getApplicationCountsByJob } from "@/lib/api/applications";
 import { getJobs } from "@/lib/api/jobs";
 import { auth } from "@/lib/auth";
 import {
@@ -32,8 +33,11 @@ const ManageJobsPage = async () => {
   }
 
   // Typed here because getJobs() returns the raw JSON from the API.
-  const allJobs: Job[] = await getJobs();
-  const jobs = allJobs.filter(
+  const [allJobs, applicationCounts] = await Promise.all([
+    getJobs(),
+    getApplicationCountsByJob(),
+  ]);
+  const jobs: Job[] = allJobs.filter(
     (job) => (job.recruiterId || job.userId) === session.user.id,
   );
 
@@ -98,6 +102,8 @@ const ManageJobsPage = async () => {
               {jobs.map((job) => {
                 const status = getJobStatus(job);
                 const expired = status === "Expired";
+                const applicantCount =
+                  applicationCounts[job._id] ?? job.applicants ?? 0;
 
                 return (
                   <tr
@@ -159,7 +165,8 @@ const ManageJobsPage = async () => {
                       >
                         <span className="flex items-center gap-1.5 text-[13px] whitespace-nowrap text-[#c3c0ff] transition-colors group-hover:text-white">
                           <Users className="size-4" />
-                          {job.applicants ?? 0} Candidates
+                          {applicantCount}{" "}
+                          {applicantCount === 1 ? "Candidate" : "Candidates"}
                         </span>
                         <span className="text-xs text-[#a0a0ab] transition-colors group-hover:text-white group-hover:underline">
                           View applications

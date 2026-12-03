@@ -41,11 +41,16 @@ const withAppliedLabel = (
 // Seeker dashboard: only the signed-in user's applications.
 export const getMyApplications = async (
   userId: string,
+  email?: string,
 ): Promise<ApplicationListItem[]> => {
   const applications = await readApplications();
 
   return withAppliedLabel(
-    applications.filter((application) => application.userId === userId),
+    applications.filter(
+      (application) =>
+        application.userId === userId ||
+        (Boolean(email) && application.email === email),
+    ),
   );
 };
 
@@ -58,4 +63,30 @@ export const getApplicationsForJob = async (
   return withAppliedLabel(
     applications.filter((application) => application.jobId === jobId),
   );
+};
+
+// Recruiter dashboard: everyone who applied across a set of jobs.
+export const getApplicationsForJobs = async (
+  jobIds: string[],
+): Promise<ApplicationListItem[]> => {
+  const jobIdSet = new Set(jobIds);
+  const applications = await readApplications();
+
+  return withAppliedLabel(
+    applications.filter((application) => jobIdSet.has(application.jobId)),
+  );
+};
+
+// Recruiter Manage Jobs table: count applicants per jobId.
+export const getApplicationCountsByJob = async (): Promise<
+  Record<string, number>
+> => {
+  const applications = await readApplications();
+
+  return applications.reduce<Record<string, number>>((counts, application) => {
+    if (application.jobId) {
+      counts[application.jobId] = (counts[application.jobId] ?? 0) + 1;
+    }
+    return counts;
+  }, {});
 };

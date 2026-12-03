@@ -5,6 +5,7 @@
 // The stages an application can be in, as saved by the backend.
 export const APPLICATION_STATUSES = [
   "Pending",
+  "Waiting",
   "Reviewed",
   "Shortlisted",
   "Interview",

@@ -65,11 +65,6 @@ const JobApplicationsPage = async ({
       />
 
       <JobApplicationsTable applications={applications} />
-
-      <p className="mt-4 text-xs text-[#6e6e78]">
-        Status changes are shown on this page only for now. Saving them to the
-        database is the next step.
-      </p>
     </div>
   );
 };

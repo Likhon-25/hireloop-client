@@ -13,6 +13,10 @@ const STATUS_STYLES: Record<
     label: "Pending",
     className: "border-[#f59e0b]/30 bg-[#f59e0b]/15 text-[#f59e0b]",
   },
+  Waiting: {
+    label: "Waiting",
+    className: "border-[#eab308]/30 bg-[#eab308]/15 text-[#eab308]",
+  },
   Reviewed: {
     label: "Reviewed",
     className: "border-[#a78bfa]/30 bg-[#a78bfa]/15 text-[#a78bfa]",
@@ -81,9 +85,18 @@ export const formatApplied = (value: string | undefined, now: number) => {
 
   if (Number.isNaN(date.getTime())) return "—";
 
-  const days = Math.floor((now - date.getTime()) / 86_400_000);
+  const diffMs = Math.max(0, now - date.getTime());
+  const minutes = Math.floor(diffMs / 60_000);
 
-  if (days <= 0) return "Today";
+  if (minutes < 1) return "Just now";
+  if (minutes < 60) return `${minutes} ${minutes === 1 ? "min" : "mins"} ago`;
+
+  const hours = Math.floor(minutes / 60);
+
+  if (hours < 24) return `${hours} ${hours === 1 ? "hour" : "hours"} ago`;
+
+  const days = Math.floor(hours / 24);
+
   if (days === 1) return "1 day ago";
   if (days < 7) return `${days} days ago`;
 

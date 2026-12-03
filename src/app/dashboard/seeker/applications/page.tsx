@@ -16,7 +16,10 @@ const MyApplicationsPage = async () => {
     redirect("/sign-in");
   }
 
-  const applications = await getMyApplications(session.user.id);
+  const applications = await getMyApplications(
+    session.user.id,
+    session.user.email,
+  );
 
   return (
     <div className="mx-auto w-full min-w-0 max-w-[1120px]">

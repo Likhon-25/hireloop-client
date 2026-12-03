@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CalendarDays, ChevronDown, Globe2, MapPin } from "lucide-react";
 import { toast } from "sonner";
@@ -13,7 +13,12 @@ import { Label } from "@/components/ui/label";
 import { createJob, getJobCount, updateJob } from "@/lib/actions/jobs";
 import { getUserPremiumById } from "@/lib/api/user";
 import { useSession } from "@/lib/auth-client";
-import { JOB_CATEGORIES, JOB_FREQUENCIES, JOB_TYPES } from "@/lib/job";
+import {
+  JOB_CATEGORIES,
+  JOB_FREQUENCIES,
+  JOB_TYPES,
+  isPastDeadline,
+} from "@/lib/job";
 import { cn } from "@/lib/utils";
 import type { JobFormData } from "@/types/job";
 
@@ -81,12 +86,32 @@ export function JobPostForm({ jobId, initialValues }: JobPostFormProps) {
   const [form, setForm] = useState<JobFormData>(initialValues ?? emptyForm);
   const [pending, setPending] = useState(false);
 
+  // The date picker should not offer days that are already gone. The earliest
+  // date is set on the input itself after mount, so the server and the
+  // browser never render a different `min` value.
+  useEffect(() => {
+    const input = document.getElementById("job-deadline");
+    const now = new Date();
+    const month = String(now.getMonth() + 1).padStart(2, "0");
+    const day = String(now.getDate()).padStart(2, "0");
+
+    input?.setAttribute("min", `${now.getFullYear()}-${month}-${day}`);
+  }, []);
+
   // A single updater keeps every field change to one line at the call site.
   const update = <K extends keyof JobFormData>(key: K, value: JobFormData[K]) =>
     setForm((current) => ({ ...current, [key]: value }));
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+
+    // A job whose deadline has already passed can never be applied to, so
+    // stop it here instead of saving it and showing "Applications Closed".
+    if (isPastDeadline(form.deadline)) {
+      toast.error("Application deadline must be today or later.");
+      return;
+    }
+
     setPending(true);
 
     try {
@@ -313,6 +338,9 @@ export function JobPostForm({ jobId, initialValues }: JobPostFormProps) {
                 />
                 <CalendarDays className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-[#a0a0ab]" />
               </div>
+              <p className="mt-1.5 text-xs text-[#6e6e78]">
+                Must be today or later. Leave empty to keep the job open.
+              </p>
             </div>
           </div>
 

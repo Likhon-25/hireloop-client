@@ -78,12 +78,29 @@ export const toTagList = (value?: string) =>
     .map((tag) => tag.trim())
     .filter(Boolean);
 
-// No status is stored yet, so a past deadline counts as expired.
+// True when the deadline day is already over.
+// "2026-12-03" stays open for the whole of Dec 3, so it is not past yet.
+export const isPastDeadline = (deadline?: string) => {
+  if (!deadline) return false;
+
+  // Date-only values ("2026-12-03") are compared with the end of that day.
+  // Longer values already include a time, so they are used as they are.
+  const end =
+    deadline.length === 10
+      ? new Date(`${deadline}T23:59:59`)
+      : new Date(deadline);
+
+  return !Number.isNaN(end.getTime()) && end < new Date();
+};
+
+// A stored status wins; otherwise the deadline decides.
 export const getJobStatus = (
   job: Pick<Job, "status" | "deadline">,
-): JobStatus =>
-  job.status ??
-  (job.deadline && new Date(job.deadline) < new Date() ? "Expired" : "Active");
+): JobStatus => {
+  if (job.status === "Active" || job.status === "Expired") return job.status;
+
+  return isPastDeadline(job.deadline) ? "Expired" : "Active";
+};
 
 // The form needs plain strings, so missing values fall back to a default.
 export const toFormValues = (job: Partial<Job>): JobFormData => ({
