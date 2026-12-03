@@ -2,6 +2,7 @@
 export type JobFormData = {
   title: string;
   company: string;
+  recruiterId: string;
   category: string;
   type: string;
   isRemote: boolean;
@@ -24,6 +25,7 @@ export type JobStatus = "Active" | "Expired";
 // A job saved in the database always has an _id.
 export type Job = JobFormData & {
   _id: string;
+  userId?: string;
   // Not stored by the job form yet, so they stay optional.
   applicants?: number;
   status?: JobStatus;

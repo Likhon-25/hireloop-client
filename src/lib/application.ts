@@ -1,4 +1,8 @@
-import type { Application, ApplicationStatus } from "@/types/application";
+import {
+  APPLICATION_STATUSES,
+  type Application,
+  type ApplicationStatus,
+} from "@/types/application";
 
 // The colored status pills from the Figma table.
 const STATUS_STYLES: Record<
@@ -46,6 +50,16 @@ export const statusStyle = (status?: string) => {
       className: "border-white/10 bg-white/5 text-[#a0a0ab]",
     }
   );
+};
+
+// The status dropdown needs a value that is always one of the six statuses.
+// Old "Review" rows become Pending, and anything unexpected also becomes Pending.
+export const normalizeStatus = (status?: string): ApplicationStatus => {
+  const normalized = LEGACY_STATUSES[status ?? ""] ?? status;
+
+  return (APPLICATION_STATUSES as readonly string[]).includes(normalized ?? "")
+    ? (normalized as ApplicationStatus)
+    : "Pending";
 };
 
 // A job only stores isRemote, so that decides the work mode.

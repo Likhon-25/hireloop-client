@@ -89,6 +89,7 @@ export const getJobStatus = (
 export const toFormValues = (job: Partial<Job>): JobFormData => ({
   title: job.title ?? "",
   company: job.company ?? "",
+  recruiterId: job.recruiterId ?? "",
   category: job.category ?? "",
   type: job.type ?? "Full-time",
   isRemote: Boolean(job.isRemote),

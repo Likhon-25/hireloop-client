@@ -21,6 +21,7 @@ import type { JobFormData } from "@/types/job";
 const emptyForm: JobFormData = {
   title: "",
   company: "",
+  recruiterId: "",
   category: "",
   type: "Full-time",
   isRemote: false,
@@ -114,7 +115,9 @@ export function JobPostForm({ jobId, initialValues }: JobPostFormProps) {
 
         const result = await createJob({
           ...form,
-          ...(session?.user?.id ? { userId: session.user.id } : {}),
+          ...(session?.user?.id
+            ? { recruiterId: session.user.id, userId: session.user.id }
+            : {}),
         });
 
         if (result.insertedId) {

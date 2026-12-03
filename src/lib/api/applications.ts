@@ -4,11 +4,9 @@ import type { Application, ApplicationListItem } from "@/types/application";
 const BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:5000";
 
-// Reads every application and keeps only the ones that belong to this user.
-// Newest applications first.
-export const getMyApplications = async (
-  userId: string,
-): Promise<ApplicationListItem[]> => {
+// Every application from the API. An empty list keeps the page working even
+// when the API is down.
+const readApplications = async (): Promise<Application[]> => {
   try {
     const res = await fetch(`${BASE_URL}/applications`, {
       cache: "no-store",
@@ -16,22 +14,48 @@ export const getMyApplications = async (
 
     if (!res.ok) return [];
 
-    const applications: Application[] = await res.json();
-    const now = Date.now();
-
-    return applications
-      .filter((application) => application.userId === userId)
-      .sort(
-        (a, b) =>
-          (new Date(b.appliedAt).getTime() || 0) -
-          (new Date(a.appliedAt).getTime() || 0),
-      )
-      .map((application) => ({
-        ...application,
-        appliedLabel: formatApplied(application.appliedAt, now),
-      }));
+    return await res.json();
   } catch {
-    // The API may be down; an empty table is better than a crashed page.
     return [];
   }
+};
+
+// Newest first, with the "3 days ago" label worked out once on the server.
+const withAppliedLabel = (
+  applications: Application[],
+): ApplicationListItem[] => {
+  const now = Date.now();
+
+  return applications
+    .sort(
+      (a, b) =>
+        (new Date(b.appliedAt).getTime() || 0) -
+        (new Date(a.appliedAt).getTime() || 0),
+    )
+    .map((application) => ({
+      ...application,
+      appliedLabel: formatApplied(application.appliedAt, now),
+    }));
+};
+
+// Seeker dashboard: only the signed-in user's applications.
+export const getMyApplications = async (
+  userId: string,
+): Promise<ApplicationListItem[]> => {
+  const applications = await readApplications();
+
+  return withAppliedLabel(
+    applications.filter((application) => application.userId === userId),
+  );
+};
+
+// Recruiter dashboard: everyone who applied for one job.
+export const getApplicationsForJob = async (
+  jobId: string,
+): Promise<ApplicationListItem[]> => {
+  const applications = await readApplications();
+
+  return withAppliedLabel(
+    applications.filter((application) => application.jobId === jobId),
+  );
 };

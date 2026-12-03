@@ -1,10 +1,13 @@
+import { headers } from "next/headers";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { Briefcase, MapPin, Plus, Users } from "lucide-react";
 
 import { JobActions } from "@/app/components/JobActions";
 import { JobStatusPill } from "@/app/components/JobStatusPill";
 import { PageHeader } from "@/app/components/PageHeader";
 import { getJobs } from "@/lib/api/jobs";
+import { auth } from "@/lib/auth";
 import {
   categoryColor,
   formatDeadline,
@@ -22,8 +25,17 @@ const thClasses =
 export const instant = false;
 
 const ManageJobsPage = async () => {
+  const session = await auth.api.getSession({ headers: await headers() });
+
+  if (!session) {
+    redirect("/sign-in");
+  }
+
   // Typed here because getJobs() returns the raw JSON from the API.
-  const jobs: Job[] = await getJobs();
+  const allJobs: Job[] = await getJobs();
+  const jobs = allJobs.filter(
+    (job) => (job.recruiterId || job.userId) === session.user.id,
+  );
 
   return (
     <div className="mx-auto max-w-[1395px]">
@@ -138,12 +150,21 @@ const ManageJobsPage = async () => {
                       {formatSalary(job)}
                     </td>
 
-                    {/* Applicants */}
+                    {/* Applicants — links to the applications table */}
                     <td className="hidden px-3 py-4 lg:table-cell">
-                      <span className="flex items-center gap-1.5 text-[13px] whitespace-nowrap text-[#c3c0ff]">
-                        <Users className="size-4" />
-                        {job.applicants ?? 0} Candidates
-                      </span>
+                      <Link
+                        href={`/dashboard/recruiter/jobs/${job._id}/applications`}
+                        aria-label={`View applications for ${job.title}`}
+                        className="group inline-flex flex-col gap-0.5"
+                      >
+                        <span className="flex items-center gap-1.5 text-[13px] whitespace-nowrap text-[#c3c0ff] transition-colors group-hover:text-white">
+                          <Users className="size-4" />
+                          {job.applicants ?? 0} Candidates
+                        </span>
+                        <span className="text-xs text-[#a0a0ab] transition-colors group-hover:text-white group-hover:underline">
+                          View applications
+                        </span>
+                      </Link>
                     </td>
 
                     {/* Status */}

@@ -5,7 +5,9 @@ const BASE_URL =
 
 export const getJobs = async (query: string = ""): Promise<Job[]> => {
   try {
-    const res = await fetch(`${BASE_URL}/jobs?${query}`);
+    const res = await fetch(`${BASE_URL}/jobs?${query}`, {
+      cache: "no-store",
+    });
 
     if (!res.ok) return [];
 

@@ -12,11 +12,7 @@ import { auth } from "@/lib/auth";
 // The dashboard reads the session, so it renders on every request.
 export const instant = false;
 
-const DashboardLayout = async ({
-  children,
-}: {
-  children: React.ReactNode;
-}) => {
+const DashboardLayout = async ({ children }: { children: React.ReactNode }) => {
   const session = await auth.api.getSession({ headers: await headers() });
 
   if (!session) {
@@ -45,7 +41,7 @@ const DashboardLayout = async ({
         }}
       />
 
-      <SidebarInset className="border border-white/[0.07] bg-[#0e0e11]">
+      <SidebarInset className="min-w-0 border border-white/[0.07] bg-[#0e0e11]">
         {/* Mobile bar: the sidebar turns into a sheet below md */}
         <div className="flex items-center gap-2 border-b border-white/[0.07] px-3 py-2 md:hidden">
           <SidebarTrigger />
