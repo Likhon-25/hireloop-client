@@ -1,19 +1,20 @@
-import { headers } from "next/headers";
-import { auth } from "../auth";
+import type { AdminUser } from "@/types/user";
 
 const BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:5000";
 
-export const getUsers = async (userId: string) => {
-  const users = await auth.api.listUsers({
-    query: {
-      sortBy: "name", // The field to sort by.
-      sortDirection: "desc", // The direction to sort by.
-    },
-    // This endpoint requires session cookies.
-    headers: await headers(),
-  });
-  return users 
+// Every account, used by the admin user management table. An empty list keeps
+// the page usable when the API is down.
+export const getAllUsers = async (): Promise<AdminUser[]> => {
+  try {
+    const res = await fetch(`${BASE_URL}/users`, { cache: "no-store" });
+
+    if (!res.ok) return [];
+
+    return await res.json();
+  } catch {
+    return [];
+  }
 };
 
 export const getUserPremiumById = async (userId: string) => {
